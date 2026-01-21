@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client"
+  previewFeatures = ["postgresqlExtensions"] // Habilita extensões como PostGIS
+
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  extensions = [postgis] // Ativa o PostGIS no banco automaticamente
+
+}
+
+model User{
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  nome      String
+  rga       String?
+  senha     String
+  reports   Report[]  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users") 
+}
+
+// Modelo do Aviso (Report)
+model Report {
+  id          Int      @id @default(autoincrement())
+  titulo      String
+  descricao   String?
+  categoria   String   // Ex: Hidráulico, Elétrico, Animal
+  fotoUrl     String?  // Link da foto (Firebase/Cloudinary)
+  
+  userId     Int 
+  user       User     @relation(fields: [userId], references: [id])
+
+  // Coordenadas geográficas
+  latitude    Float
+  longitude   Float
+  
+  // Campo especial para o PostGIS (geometria real)
+  // O Prisma gerencia isso como um tipo não suportado nativamente, 
+  // mas nós o manipularemos via SQL cru (Raw Query)
+  location    Unsupported("geography(Point, 4326)")?
+
+  status      String   @default("Pendente") // Pendente, Em andamento, Resolvido
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("reports") // Nome da tabela no banco
+}

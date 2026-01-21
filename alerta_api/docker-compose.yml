@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgis/postgis:15-3.3 # PostgreSQL 15 com PostGIS 3.3
+    container_name: ufmt_spatial_db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ufmt_password
+      POSTGRES_DB: ufmt_reports
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
