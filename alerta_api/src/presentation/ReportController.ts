@@ -1,8 +1,11 @@
 import "dotenv/config";
 import type { Response, Request } from "express";
 import { prisma } from "../../Lib/prisma";
-import { v2 as cloudinary } from "cloudinary";
-import { uploadToCloudinary } from "../services/cloudinary";
+import { upload } from "../config/multer";
+import {
+  uploadToCloudinary,
+  deleteFromCloudinary,
+} from "../services/cloudinary";
 
 export class ReportController {
   // Método para LISTAR os avisos (GET)
@@ -24,12 +27,15 @@ export class ReportController {
   async store(req: Request, res: Response) {
     const { userId, titulo, descricao, categoria, latitude, longitude } =
       req.body;
-    let fotoUrl = null;
+    let fotoUrl: string | null = null;
+    let fotoPublicId: string | null = null;
 
     try {
       if (req.file) {
         try {
-          fotoUrl = await uploadToCloudinary(req.file);
+          const { url, publicId } = await uploadToCloudinary(req.file);
+          fotoUrl = url;
+          fotoPublicId = publicId;
         } catch (error) {
           return res
             .status(500)
@@ -65,16 +71,24 @@ export class ReportController {
         )
         RETURNING id, titulo, categoria, status;
       `;
-
       // O queryRaw retorna um array, pegamos o primeiro item
       const createdReport = Array.isArray(report) ? report[0] : report;
 
       return res.status(201).json(createdReport);
     } catch (error) {
-      console.error(error); // Para você ver o erro no terminal se houver
+      console.error(error);
+      if (fotoPublicId) {
+        console.log("Executando rollback da imagem...");
+        await deleteFromCloudinary(fotoPublicId);
+      }
       return res
         .status(400)
         .json({ error: `Erro ao salvar o aviso no mapa. \n ${error}` });
+    }finally{
+      if(req.file){
+        (req.file as any).buffer = null;
+        (req.file as any) = null;
+      }
     }
   }
 
