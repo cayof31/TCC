@@ -1,7 +1,6 @@
 import "dotenv/config";
 import type { Response, Request } from "express";
 import { prisma } from "../../Lib/prisma";
-import { upload } from "../config/multer";
 import {
   uploadToCloudinary,
   deleteFromCloudinary,
@@ -25,8 +24,8 @@ export class ReportController {
 
   // Método para CRIAR um aviso (POST)
   async store(req: Request, res: Response) {
-    const { userId, titulo, descricao, categoria, latitude, longitude } =
-      req.body;
+    const { titulo, descricao, categoria, latitude, longitude } = req.body;
+    const userId = req.userId;
     let fotoUrl: string | null = null;
     let fotoPublicId: string | null = null;
 
@@ -95,7 +94,6 @@ export class ReportController {
   async update(req: Request, res: Response) {
     const { id } = req.params;
     const {
-      userId,
       titulo,
       descricao,
       categoria,
@@ -103,7 +101,7 @@ export class ReportController {
       longitude,
       fotoUrl,
     } = req.body;
-
+    const userId = req.userId;
     try {
       const report = await prisma.$queryRaw`
         UPDATE reports
@@ -117,7 +115,7 @@ export class ReportController {
           "fotoUrl" = ${fotoUrl},
           location = ST_SetSRID(ST_MakePoint(${longitude}, ${latitude}), 4326),
           "updatedAt" = NOW()
-        WHERE id = ${id}
+        WHERE id = ${id} and userId = ${userId}
         RETURNING id, titulo, categoria, status;
       `;
 
