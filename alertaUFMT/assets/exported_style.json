@@ -1,0 +1,25 @@
+{
+  "variant": "light",
+  "styles": [
+    {
+      "id": "infrastructure.building",
+      "geometry": {
+        "fillOpacity": 1,
+        "fillColor": "#ffffff",
+        "strokeOpacity": 1,
+        "strokeColor": "#000000",
+        "strokeWidth": 0.5
+      },
+      "label": {
+        "visible": true
+      }
+    },
+    {
+      "id": "infrastructure.roadNetwork.roadDetail.surface",
+      "geometry": {
+        "fillOpacity": 1,
+        "fillColor": "#decedc"
+      }
+    }
+  ]
+}
