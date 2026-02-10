@@ -32,12 +32,32 @@ export class UserController {
     });
   }
 
+  async Update(req: Request, res: Response) {
+    const { id } = req.params;
+    const { nome, senha } = req.body;
+
+    const user = await prisma.user.findUnique({
+      where: { id: Number(id) },
+    });
+
+    if (!user) {
+      return res.status(404).json({ error: "Usuário não encontrado" });
+    }
+
+
+    const updatedUser = await prisma.user.update({
+      where: { id: Number(id) },
+      data: { nome, senha },
+    });
+
+    return res.json(updatedUser);
+  }
+
   async Register(req: Request, res: Response) { 
     try {
       const { nome, email, senha } = req.body;
 
       const emailRegex = /^[a-zA-Z0-9._%+-]+@sou\.ufmt\.br$/;
-      console.log(" teste back"+email);
       if(!emailRegex.test(email)) {
         return res.status(400).json({ error: "Email inválido. Use um email institucional (@sou.ufmt.br)." });
       }
