@@ -1,0 +1,423 @@
+openapi: 3.0.3
+info:
+  title: Alerta UFMT API
+  version: 1.0.0
+  description: |
+    API para o sistema de alertas da UFMT.
+    
+    ## Funcionalidades
+    - Cadastro e autenticação de usuários
+    - CRUD de reports/alertas de problemas
+    - Geolocalização com PostGIS
+    - Upload de fotos via Cloudinary
+    
+    ## Autenticação
+    A API utiliza JWT Bearer Token. Faça login em `/users/login` 
+    para obter seu token e use-o no header `Authorization: Bearer {token}`.
+
+servers:
+  - url: http://localhost:3000
+    description: Desenvolvimento
+
+tags:
+  - name: Autenticação
+    description: Login e registro de usuários
+  - name: Usuários
+    description: Gerenciamento de usuários
+  - name: Reports
+    description: Gerenciamento de alertas/reports
+
+paths:
+  /users:
+    get:
+      summary: Listar todos os usuários
+      tags: [Usuários]
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserResponse'
+
+    post:
+      summary: Registrar novo usuário
+      tags: [Autenticação]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+      responses:
+        '201':
+          description: Usuário criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: Erro de validação
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /users/login:
+    post:
+      summary: Login
+      tags: [Autenticação]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login realizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Credenciais inválidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /users/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+
+    get:
+      summary: Buscar usuário por ID
+      tags: [Usuários]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Usuário encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+
+    put:
+      summary: Atualizar usuário
+      tags: [Usuários]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+      responses:
+        '200':
+          description: Usuário atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+
+    delete:
+      summary: Deletar usuário
+      tags: [Usuários]
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Usuário deletado
+
+  /reports:
+    get:
+      summary: Listar todos os reports
+      tags: [Reports]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Report'
+
+    post:
+      summary: Criar novo report
+      tags: [Reports]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCreate'
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: integer
+                titulo:
+                  type: string
+                descricao:
+                  type: string
+                categoria:
+                  type: string
+                latitude:
+                  type: number
+                longitude:
+                  type: number
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Report criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '400':
+          description: Erro ao criar
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /reports/nearby:
+    get:
+      summary: Buscar reports próximos
+      tags: [Reports]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: latitude
+          required: true
+          schema:
+            type: number
+        - in: query
+          name: longitude
+          required: true
+          schema:
+            type: number
+        - in: query
+          name: radius
+          schema:
+            type: number
+            default: 1000
+          description: Raio em metros
+      responses:
+        '200':
+          description: Reports próximos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Report'
+
+  /reports/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+
+    put:
+      summary: Atualizar report
+      tags: [Reports]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportUpdate'
+      responses:
+        '200':
+          description: Report atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+
+    delete:
+      summary: Deletar report
+      tags: [Reports]
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Report deletado
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UserCreate:
+      type: object
+      required: [nome, email, senha]
+      properties:
+        nome:
+          type: string
+          example: "João Silva"
+        email:
+          type: string
+          format: email
+          example: "joao@sou.ufmt.br"
+        senha:
+          type: string
+          minLength: 6
+          example: "senha123"
+        rga:
+          type: string
+          nullable: true
+          example: "202311234001"
+
+    UserUpdate:
+      type: object
+      properties:
+        nome:
+          type: string
+        email:
+          type: string
+          format: email
+        senha:
+          type: string
+
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        nome:
+          type: string
+        email:
+          type: string
+        rga:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    LoginRequest:
+      type: object
+      required: [email, senha]
+      properties:
+        email:
+          type: string
+          format: email
+        senha:
+          type: string
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: '#/components/schemas/UserResponse'
+
+    ReportCreate:
+      type: object
+      required: [userId, titulo, categoria, latitude, longitude]
+      properties:
+        userId:
+          type: integer
+        titulo:
+          type: string
+        descricao:
+          type: string
+        categoria:
+          type: string
+          enum: [Hidráulico, Elétrico, Animal, infraestrutura, seguranca, iluminacao, urgente, outros]
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        fotoUrl:
+          type: string
+          nullable: true
+
+    ReportUpdate:
+      type: object
+      properties:
+        userId:
+          type: integer
+        titulo:
+          type: string
+        descricao:
+          type: string
+        categoria:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        fotoUrl:
+          type: string
+          nullable: true
+
+    Report:
+      type: object
+      properties:
+        id:
+          type: integer
+        titulo:
+          type: string
+        descricao:
+          type: string
+          nullable: true
+        categoria:
+          type: string
+        fotoUrl:
+          type: string
+          nullable: true
+        userId:
+          type: integer
+        latitude:
+          type: number
+        longitude:
+          type: number
+        status:
+          type: string
+          enum: [Pendente, Em andamento, Resolvido]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
