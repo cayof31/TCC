@@ -1,9 +1,10 @@
-import "dotenv/config";
+import "./config/env"; // RNF09: carrega .env.<ambiente> + .env (deve vir primeiro)
 import express from "express";
 import cors from "cors";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./docs/swagger.js";
 import { router } from "../reports/route"
+import { logger } from "./utils/logger";
 
 const app = express();
 
@@ -29,7 +30,7 @@ app.use(router);
 const PORT = 3000;
 
 app.listen(PORT, () => {
-  console.log(`🚀 Servidor rodando na porta ${PORT}`);
-  console.log(`📡 Acesse: http://localhost:${PORT}`);
-  console.log("📚 Documentação disponível em http://localhost:3000/api-docs");
+  logger.info(`🚀 Servidor rodando na porta ${PORT}`);
+  logger.info(`📡 Acesse: http://localhost:${PORT}`);
+  logger.info("📚 Documentação disponível em http://localhost:3000/api-docs");
 });

@@ -11,6 +11,31 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d ufmt_reports"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # RNF08: API conteinerizada (backend)
+  api:
+    build: .
+    container_name: ufmt_api
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env # JWT_SECRET, CLOUDINARY_*, etc. (não versionado)
+    environment:
+      # Sobrescreve o host do banco para a rede do compose (serviço "db")
+      DATABASE_URL: postgresql://admin:ufmt_password@db:5432/ufmt_reports?schema=public
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    volumes:
+      - api_logs:/app/logs # persiste os logs de auditoria (RNF14)
 
 volumes:
   postgres_data:
+  api_logs:

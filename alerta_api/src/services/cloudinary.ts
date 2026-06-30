@@ -1,4 +1,5 @@
 import { v2 as cloudinary } from 'cloudinary';
+import { logger } from '../utils/logger';
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -32,9 +33,12 @@ export const uploadToCloudinary = async (file: Express.Multer.File): Promise<Clo
 export const deleteFromCloudinary = async (publicId: string): Promise<void> => {
   try {
     await cloudinary.uploader.destroy(publicId);
-    console.log(`Imagem deletada (Rollback): ${publicId}`);
+    logger.info("Imagem removida (rollback)", {
+      event: "cloudinary.rollback",
+      publicId,
+    });
   } catch (error) {
-    console.error(`Falha ao deletar imagem no rollback: ${publicId}`, error);
+    logger.error("Falha ao remover imagem no rollback", error, { publicId });
   }
 };
 

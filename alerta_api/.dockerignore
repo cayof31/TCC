@@ -1,0 +1,10 @@
+node_modules
+generated
+logs
+.env
+.env.*
+.git
+.gitignore
+Dockerfile
+.dockerignore
+**/*.log

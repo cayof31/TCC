@@ -1,7 +1,13 @@
 node_modules
 # Keep environment variables out of version control
 .env
+# Arquivos .env por ambiente (mantém apenas os *.example versionados)
+.env.*
+!.env.*.example
 
 /generated/prisma
 
 /generated/prisma
+
+# Logs de auditoria (RNF14)
+logs/

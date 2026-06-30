@@ -1,146 +1,100 @@
 import React, { useContext } from "react";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { AntDesign, Feather, FontAwesome5, Ionicons } from "@expo/vector-icons";
-import { Link, Redirect, Tabs } from "expo-router";
-import { ActivityIndicator, Pressable, StyleProp, TextStyle, View, ViewStyle } from "react-native";
-
-import Colors from "@/constants/Colors";
-import { useColorScheme } from "@/components/useColorScheme";
-import { useClientOnlyValue } from "@/components/useClientOnlyValue";
+import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
+import { ActivityIndicator, View, Platform } from "react-native";
 import { AuthContext } from "@/contexts/AuthContexts";
+import { NotificationsContext } from "@/contexts/NotificationsContext";
+import { COLORS } from "@/constants/Colors";
 
-interface TabBarIconProps {
-  library?:
-    | "MaterialIcons"
-    | "FontAwesome5"
-    | "Ionicons"
-    | "AntDesign"
-    | "Feather";
-  name: string;
-  color: string;
-  size?: number;
-  style?: StyleProp<TextStyle>;
-}
+type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
 
-function TabBarIcon({
-  library = "MaterialIcons",
-  name,
-  color,
-  size = 28,
-  style,
-}: TabBarIconProps) {
-  const iconStyle = { marginBottom: -3 };
-
-  switch (library) {
-    case "FontAwesome5":
-      return (
-        <FontAwesome5
-          name={name as any}
-          size={size}
-          color={color}
-          style={[iconStyle, style]}
-        />
-      );
-    case "Ionicons":
-      return (
-        <Ionicons
-          name={name as any}
-          size={size}
-          color={color}
-          style={[iconStyle, style]}
-        />
-      );
-    case "AntDesign":
-      return (
-        <AntDesign
-          name={name as any}
-          size={size}
-          color={color}
-          style={[iconStyle, style]}
-        />
-      );
-    case "Feather":
-      return (
-        <Feather
-          name={name as any}
-          size={size}
-          color={color}
-          style={[iconStyle, style]}
-        />
-      );
-    default:
-      return (
-        <MaterialIcons
-          name={name as any}
-          size={size}
-          color={color}
-          style={[iconStyle, style]}
-        />
-      );
-  }
+function IonIcon({ name, color, size = 24 }: { name: IoniconName; color: string; size?: number }) {
+  return <Ionicons name={name} size={size} color={color} />;
 }
 
 export default function TabLayout() {
-  const { signed, loading } = useContext(AuthContext);
+  const { loading, signed } = useContext(AuthContext);
+  const { unreadCount } = useContext(NotificationsContext);
 
-  // Mostra loading enquanto verifica autenticação
   if (loading) {
     return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator size="large" color="#007AFF" />
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: COLORS.white }}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
     );
   }
 
-  // Redireciona para login se não estiver autenticado
-  if (!signed) {
-    // console.log("User not signed, redirecting to login...");
-    return <Redirect href="/auth/login" />;
-    // router.navigate("/auth/login");
-  }
-  const colorScheme = useColorScheme();
   return (
-      <Tabs
-        screenOptions={{
-          tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
-          // Disable the static render of the header on web
-          // to prevent a hydration error in React Navigation v6.
-          headerShown: useClientOnlyValue(false, true),
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: COLORS.white,
+        tabBarInactiveTintColor: "rgba(255,255,255,0.5)",
+        tabBarStyle: {
+          backgroundColor: COLORS.primary,
+          borderTopWidth: 0,
+          height: Platform.OS === "ios" ? 84 : 62,
+          paddingBottom: Platform.OS === "ios" ? 24 : 8,
+          paddingTop: 8,
+          elevation: 12,
+          shadowColor: COLORS.primary,
+          shadowOffset: { width: 0, height: -3 },
+          shadowOpacity: 0.2,
+          shadowRadius: 8,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: "600",
+          marginTop: 2,
+        },
+        headerStyle: {
+          backgroundColor: COLORS.primary,
+          elevation: 0,
+          shadowOpacity: 0,
+        },
+        headerTintColor: COLORS.white,
+        headerTitleStyle: {
+          fontWeight: "700",
+          fontSize: 17,
+        },
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "Mapa",
+          headerTitle: "Alerta UFMT",
+          tabBarIcon: ({ color, size }) => (
+            <IonIcon name="map" color={color} size={size} />
+          ),
         }}
-      >
-        <Tabs.Screen
-          name="index"
-          options={{
-            title: "Alerta UFMT - começando o app",
-            tabBarIcon: ({ color }) => (
-              <TabBarIcon library="MaterialIcons" name="home" color={color} />
-            ),
-            headerRight: () => (
-              <Link href="/modal" asChild>
-                <Pressable>
-                  {({ pressed }) => (
-                    <TabBarIcon
-                      library="FontAwesome5"
-                      name="info-circle"
-                      size={25}
-                      color={Colors[colorScheme ?? "light"].text}
-                      style={{ marginRight: 15, opacity: pressed ? 0.5 : 1 }}
-                    />
-                  )}
-                </Pressable>
-              </Link>
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="perfil"
-          options={{
-            title: "Perfil",
-            tabBarIcon: ({ color }) => (
-              <TabBarIcon library="Feather" name="user" color={color} />
-            ),
-          }}
-        />
-      </Tabs>
+      />
+      <Tabs.Screen
+        name="notificacoes"
+        options={{
+          title: "Avisos",
+          headerTitle: "Notificações",
+          // Esconde a aba para visitantes (não logados)
+          href: signed ? undefined : null,
+          tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
+          tabBarBadgeStyle: {
+            backgroundColor: COLORS.danger,
+            color: COLORS.white,
+            fontSize: 10,
+          },
+          tabBarIcon: ({ color, size }) => (
+            <IonIcon name="notifications" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="perfil"
+        options={{
+          title: "Perfil",
+          tabBarIcon: ({ color, size }) => (
+            <IonIcon name="person" color={color} size={size} />
+          ),
+        }}
+      />
+    </Tabs>
   );
 }

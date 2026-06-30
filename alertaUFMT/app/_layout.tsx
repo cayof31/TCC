@@ -12,7 +12,9 @@ import "react-native-reanimated";
 
 import { useColorScheme } from "@/components/useColorScheme";
 import { AuthContext, AuthProvider } from "@/contexts/AuthContexts";
+import { NotificationsProvider } from "@/contexts/NotificationsContext";
 import { ActivityIndicator, View } from "react-native";
+import { COLORS } from "@/constants/Colors";
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -48,7 +50,13 @@ export default function RootLayout() {
     return null;
   }
 
-  return <AuthProvider><RootLayoutNav /></AuthProvider>;
+  return (
+    <AuthProvider>
+      <NotificationsProvider>
+        <RootLayoutNav />
+      </NotificationsProvider>
+    </AuthProvider>
+  );
 }
 
 function RootLayoutNav() {
@@ -59,6 +67,16 @@ function RootLayoutNav() {
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="auth/login" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="admin/usuarios"
+          options={{
+            title: "Gerenciar usuários",
+            headerStyle: { backgroundColor: COLORS.primary },
+            headerTintColor: COLORS.white,
+            headerTitleStyle: { fontWeight: "700" },
+          }}
+        />
         <Stack.Screen name="modal" options={{ presentation: "modal" }} />
       </Stack>
     </ThemeProvider>

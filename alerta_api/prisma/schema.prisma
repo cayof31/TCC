@@ -17,11 +17,13 @@ model User{
   nome      String
   rga       String?
   senha     String
-  reports   Report[]  
+  reports       Report[]
+  likes         ReportLike[]
+  notifications Notification[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
-  @@map("users") 
+  tipo      String   @default("Comum")
+  @@map("users")
 }
 
 // Modelo do Aviso (Report)
@@ -45,8 +47,40 @@ model Report {
   location    Unsupported("geography(Point, 4326)")?
 
   status      String   @default("Pendente") // Pendente, Em andamento, Resolvido
+  likes       ReportLike[]
+  notifications Notification[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@map("reports") // Nome da tabela no banco
+}
+
+// RF10: Notificação in-app — gerada quando o admin altera o status de um alerta
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int      // destinatário (registrou ou reforçou o alerta)
+  reportId  Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  report    Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  titulo    String   // título do alerta (snapshot p/ exibição)
+  status    String   // novo status do alerta
+  mensagem  String
+  lida      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, lida])
+  @@map("notifications")
+}
+
+// RN04: Reforço (like) — qualquer usuário pode reforçar um alerta uma única vez
+model ReportLike {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  reportId  Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  report    Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, reportId]) // 1 reforço por usuário por alerta
+  @@map("report_likes")
 }

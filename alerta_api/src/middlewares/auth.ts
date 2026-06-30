@@ -3,6 +3,8 @@ import jwt from "jsonwebtoken";
 
 interface TokenPayload {
   id: number;
+  tipo: string;
+  type?: string;
   iat: number;
   exp: number;
 }
@@ -14,21 +16,29 @@ export function authMiddleware(req: Request, res: Response, next: NextFunction) 
     return res.status(401).json({ error: "Token não fornecido" });
   }
 
-  // O header vem assim: "Bearer kjahsdlkjhasd..."
-  // Precisamos separar o "Bearer" do token em si
   const [, token] = authorization.split(" ");
 
   try {
-    // Aqui usamos o MESMO segredo do .env para verificar se o crachá é verdadeiro
     const decoded = jwt.verify(token as string, process.env.JWT_SECRET as string);
-    
-    const { id } = decoded as TokenPayload;
+    const { id, tipo, type } = decoded as TokenPayload;
 
-    // Coloca o ID do usuário dentro da requisição para o Controller usar depois
-    req.userId = id; 
+    // Refresh tokens não valem para acessar rotas protegidas (RNF10)
+    if (type === "refresh") {
+      return res.status(401).json({ error: "Token inválido" });
+    }
+
+    req.userId = id;
+    req.userTipo = tipo;
 
     return next();
   } catch (error) {
     return res.status(401).json({ error: "Token inválido" });
   }
+}
+
+export function adminMiddleware(req: Request, res: Response, next: NextFunction) {
+  if (req.userTipo !== "Administrador") {
+    return res.status(403).json({ error: "Acesso restrito a administradores" });
+  }
+  return next();
 }
