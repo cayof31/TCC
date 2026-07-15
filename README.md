@@ -69,8 +69,7 @@ TCC/
 │   ├── app/           # rotas (expo-router): (tabs), auth, admin
 │   ├── contexts/      # AuthContext, NotificationsContext
 │   ├── services/      # api.ts (Axios + refresh de token)
-│   └── constants/     # paleta de cores UFMT
-├── TODO_TCC.md        # roadmap de implementação vs requisitos do TCC
+│   └── constants/     # paleta de cores UFMT + geometria dos campi
 └── README.md
 ```
 
@@ -195,5 +194,4 @@ npm run test:coverage
 
 - **Migrations**: `npx prisma migrate dev --name <nome>`; cliente em `generated/prisma`.
 - **Convenções**: Conventional Commits (RNF07), GitHub Flow (RNF06).
-- **Status de implementação vs TCC**: ver [`TODO_TCC.md`](TODO_TCC.md).
 - O arquivo [`CLAUDE.md`](CLAUDE.md) traz decisões de arquitetura detalhadas.

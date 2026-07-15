@@ -8,9 +8,8 @@ import { logger } from "./utils/logger";
 
 const app = express();
 
-// Configuração básica
-app.use(cors()); // Permite que o celular acesse a API
-app.use(express.json()); // Permite ler JSON no Body
+app.use(cors()); // o app mobile consome a API de outra origem
+app.use(express.json());
 
 // Swagger UI - Documentação da API
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
@@ -24,7 +23,6 @@ app.get('/api-docs.json', (req, res) => {
   res.send(swaggerSpec);
 });
 
-// Usa as rotas que criamos
 app.use(router);
 
 const PORT = 3000;

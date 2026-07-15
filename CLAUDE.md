@@ -127,16 +127,3 @@ alertaUFMT/
 **Tests**: Vitest with Supertest. Prisma is mocked globally (`vi.mock('../../Lib/prisma.js', ...)`). The mock object lives in `src/__tests__/__mocks__/prisma.ts`. Tests spin up a minimal Express app with controllers mounted directly — no real DB or HTTP server involved.
 
 **Visitor mode**: Unauthenticated users can view the map and all reports. `GET /reports` has no auth middleware. The mobile shows a banner and blocks the long-press create flow if `signed === false`.
-
----
-
-## Known gaps (from GAP_ANALYSIS.md)
-
-Features specified in the TCC document but not yet implemented in the frontend:
-- RN04: Like/reinforce button on reports
-- RF10: In-app notification when admin changes report status
-- Edit/delete own report UI (API endpoints exist)
-- Profile screen: edit name/RGA/password (API endpoints exist)
-- RGA field in the registration form
-- Admin user management screen
-- Filter reports by responsible user

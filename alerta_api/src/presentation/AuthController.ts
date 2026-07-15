@@ -179,7 +179,6 @@ export class UserController {
     }
   }
 
-  // Lembrar: ao deletar conta, mover reports para usuário de salvamento
   async delete(req: Request, res: Response) {
     const { id } = req.params;
     const targetId = Number(id);

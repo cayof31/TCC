@@ -68,7 +68,7 @@ function statusBg(status: string): string {
   return COLORS.dangerLight;
 }
 
-// Helper: alterna um item dentro de um Set, retornando um novo Set
+// Retorna uma cópia do Set com o item alternado (imutável, para uso no estado).
 function toggleInSet<T>(set: Set<T>, value: T): Set<T> {
   const next = new Set(set);
   if (next.has(value)) next.delete(value);
@@ -1234,7 +1234,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
     paddingBottom: Platform.OS === "ios" ? 32 : 16,
-    maxHeight: "88%",
+    maxHeight: "100%",
   },
   sheetHandle: {
     width: 40,
